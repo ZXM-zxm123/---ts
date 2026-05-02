@@ -373,6 +373,17 @@ export class Game {
         for (const piece of this.pieces) {
             piece.pole = PuzzlePiece.randomPole();
         }
+        this.forceRender();
+    }
+
+    forceRender(): void {
+        if (this.ctx) {
+            this.ctx.fillStyle = '#1a2f45';
+            this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            for (const piece of this.pieces) {
+                this.renderPiece(piece);
+            }
+        }
     }
 
     autoAttach(): void {
