@@ -261,8 +261,11 @@ export class Game {
                     y: dy / distance
                 };
 
-                if (a.isOppositePole(b)) {
-                    const strength = (MAGNETIC_RANGE - distance) / MAGNETIC_RANGE * 2;
+                const polesAreOpposite = a.pole !== b.pole;
+                const methodSaysOpposite = a.isOppositePole(b);
+
+                if (polesAreOpposite && methodSaysOpposite) {
+                    const strength = (MAGNETIC_RANGE - distance) / MAGNETIC_RANGE * 3;
                     if (!a.isDragging) {
                         a.velocity.x += direction.x * strength;
                         a.velocity.y += direction.y * strength;
@@ -272,7 +275,7 @@ export class Game {
                         b.velocity.y -= direction.y * strength;
                     }
                 } else {
-                    const strength = (MAGNETIC_RANGE - distance) / MAGNETIC_RANGE * REPULSE_STRENGTH;
+                    const strength = (MAGNETIC_RANGE - distance) / MAGNETIC_RANGE * REPULSE_STRENGTH * 1.5;
                     if (!a.isDragging) {
                         a.velocity.x -= direction.x * strength;
                         a.velocity.y -= direction.y * strength;
@@ -301,15 +304,17 @@ export class Game {
                     const distance = a.distanceTo(b);
                     if (distance > SNAP_DISTANCE) continue;
 
-                    if (a.isOppositePole(b)) {
-                        this.mergeGroup(a, b);
-                        if (a.isChaotic || b.isChaotic) {
-                            const target = a.isChaotic ? b : a;
-                            target.togglePole();
-                        }
-                        merged = true;
-                        break;
+                    const polesAreOpposite = a.pole !== b.pole;
+                    if (!polesAreOpposite) continue;
+                    if (!a.isOppositePole(b)) continue;
+
+                    this.mergeGroup(a, b);
+                    if (a.isChaotic || b.isChaotic) {
+                        const target = a.isChaotic ? b : a;
+                        target.togglePole();
                     }
+                    merged = true;
+                    break;
                 }
                 if (merged) break;
             }
